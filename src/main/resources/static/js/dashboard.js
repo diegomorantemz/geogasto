@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('userName').textContent = getNombre() || 'usuario';
 
+    initLocationBanner();
     initCurrencySelector();
     await loadStats();
     await loadBudgetSummary();
@@ -97,6 +98,40 @@ function initCurrencySelector() {
 
     select.value = getMoneda();
     select.addEventListener('change', () => changeCurrency(select.value));
+}
+
+function initLocationBanner() {
+    const banner = document.getElementById('locationBanner');
+    if (!banner) return;
+
+    if (getLocationConsent() === 'dismissed') return;
+    if (getLocationConsent() === 'granted' && getSavedLocation()) return;
+
+    banner.classList.remove('d-none');
+    const allow = document.getElementById('locationAllowBtn');
+    const dismiss = document.getElementById('locationDismissBtn');
+    const copy = banner.querySelector('.location-banner-copy p');
+
+    allow?.addEventListener('click', async () => {
+        allow.disabled = true;
+        allow.textContent = 'Obteniendo...';
+        try {
+            const location = await requestCurrentLocation();
+            saveLocation(location.lat, location.lon);
+            banner.classList.add('d-none');
+        } catch (err) {
+            allow.disabled = false;
+            allow.textContent = 'Permitir ubicación';
+            if (copy) {
+                copy.textContent = 'No pudimos obtener tu ubicación. Puedes intentarlo de nuevo o activarla desde Nuevo gasto.';
+            }
+        }
+    });
+
+    dismiss?.addEventListener('click', () => {
+        setLocationConsent('dismissed');
+        banner.classList.add('d-none');
+    });
 }
 
 async function changeCurrency(moneda) {

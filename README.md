@@ -10,7 +10,6 @@ obtenida por GPS, búsqueda por nombre o selección manual en un mapa interactiv
 ## Tabla de contenidos
 
 - [Descripción](#descripción)
-- [Capturas](#capturas)
 - [Características principales](#características-principales)
 - [Arquitectura](#arquitectura)
 - [Stack tecnológico](#stack-tecnológico)
@@ -55,12 +54,15 @@ La app está pensada primero para móvil: barra superior compacta, navegación i
 - Filtros por rango de fechas, categoría y búsqueda por descripción.
 - Paginación de resultados.
 - Edición conservando o quitando la ubicación del gasto.
+- Fechas válidas entre el 1 de enero de 2000 y hoy; los recurrentes sí pueden empezar en el futuro.
 
 ### Gestión de categorías
 - CRUD completo con nombre, color e icono personalizables.
 - Categorías por usuario (cada quien gestiona las suyas).
 
 ### Ubicaciones (feature principal)
+- **Ubicación al iniciar**: aviso opcional en el dashboard para compartir la ubicación.
+- **Búsqueda cercana**: usa la ubicación compartida o el centro del mapa para priorizar lugares cercanos.
 - **GPS actual**: obtiene la ubicación del navegador y la convierte en dirección.
 - **Búsqueda por nombre**: autocompletado con lugares reales (Nominatim/OpenStreetMap).
 - **Selección en mapa**: clic en el mapa Leaflet para marcar un punto exacto.
@@ -141,6 +143,8 @@ La app está pensada primero para móvil: barra superior compacta, navegación i
 ### Perfil y lugares guardados
 - Pantalla de perfil para editar nombre, moneda y zona horaria.
 - Cambio de contraseña con verificación de la contraseña actual.
+- Recuperación de contraseña con enlace de un solo uso.
+- Eliminación de cuenta con borrado de datos y comprobantes.
 - Gestión de lugares guardados: listar, renombrar y eliminar.
 - Categorías por defecto al registrarse para empezar sin fricción.
 
@@ -164,7 +168,9 @@ La app está pensada primero para móvil: barra superior compacta, navegación i
 - Contraseñas hasheadas con BCrypt.
 - Aislamiento de datos por usuario: cada quien ve solo sus gastos.
 - Límite de intentos en login y registro.
-- Validación de DTOs y coordenadas.
+- Recuperación de contraseña con token de un solo uso (30 minutos).
+- Eliminación de cuenta con borrado en cascada de datos y archivos.
+- Validación de DTOs, coordenadas y fechas (2000–hoy).
 - Protección contra CSV injection en las exportaciones.
 
 ### Extras
@@ -398,6 +404,10 @@ docker compose down -v
 | `app.notifications.cron` | Cron diario de generación de alertas | `0 20 3 * * *` |
 | `app.notifications.email.enabled` | Enviar notificaciones por email | `false` |
 | `app.notifications.email.from` | Remitente de las notificaciones | `no-reply@geogasto.local` |
+| `APP_BASE_URL` | URL base para los enlaces de recuperación | `http://localhost:8081` |
+| `PASSWORD_RESET_EXPIRATION_MINUTES` | Vigencia del enlace de recuperación | `30` |
+| `PASSWORD_RESET_EMAIL_ENABLED` | Enviar el enlace por SMTP; si es `false`, se escribe en el log | `false` |
+| `PASSWORD_RESET_EMAIL_FROM` | Remitente del correo de recuperación | `no-reply@geogasto.local` |
 | `rate-limit.max-requests` | Intentos permitidos en login/registro por ventana | `20` |
 | `rate-limit.window-seconds` | Ventana del límite de intentos | `60` |
 | `server.port` | Puerto HTTP | `8080` |
@@ -427,11 +437,29 @@ spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 ```
 
+### Recuperación de contraseña en la demo
+
+Con `PASSWORD_RESET_EMAIL_ENABLED=false` (valor por defecto), el enlace de
+recuperación se escribe en el log de la aplicación. Eso permite probar el flujo
+sin configurar un proveedor de correo. Para enviarlo con Mailtrap:
+
+```properties
+PASSWORD_RESET_EMAIL_ENABLED=true
+APP_BASE_URL=http://localhost:8081
+spring.mail.host=sandbox.smtp.mailtrap.io
+spring.mail.port=2525
+spring.mail.username=...
+spring.mail.password=...
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+```
+
 ---
 
 ## Endpoints de la API
 
-Todas las rutas `/api/**` (excepto `/api/auth/**`) requieren el header:
+Todas las rutas `/api/**` requieren el header, excepto `login`, `register`,
+`forgot-password` y `reset-password`:
 
 ```http
 Authorization: Bearer <token>
@@ -443,9 +471,12 @@ Authorization: Bearer <token>
 |--------|------|-------------|
 | `POST` | `/api/auth/register` | Registrar usuario y obtener token |
 | `POST` | `/api/auth/login` | Iniciar sesión y obtener token |
+| `POST` | `/api/auth/forgot-password` | Solicitar enlace de recuperación |
+| `POST` | `/api/auth/reset-password` | Cambiar contraseña con token de un solo uso |
 | `GET` | `/api/auth/me` | Obtener perfil del usuario autenticado |
 | `PUT` | `/api/auth/me` | Actualizar nombre, moneda o zona horaria |
 | `PUT` | `/api/auth/me/password` | Cambiar contraseña verificando la actual |
+| `DELETE` | `/api/auth/me` | Eliminar la cuenta y todos sus datos |
 
 ### Categorías
 
@@ -510,7 +541,7 @@ los gastos con latitud/longitud para dibujarlos en el mapa (máximo 5000).
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| `GET` | `/api/geocode/search?q=...` | Buscar lugares por nombre |
+| `GET` | `/api/geocode/search?q=...&lat=...&lon=...` | Buscar lugares por nombre, priorizando los cercanos |
 | `GET` | `/api/geocode/reverse?lat=...&lon=...` | Obtener dirección desde coordenadas |
 
 ### Comprobantes
@@ -614,7 +645,8 @@ docker-compose.yml        # PostgreSQL + aplicación
 ## Uso de la aplicación
 
 1. **Regístrate** en `/register.html` (incluye moneda y zona horaria) y entra
-   directamente al dashboard.
+   directamente al dashboard. Si quieres, comparte tu ubicación desde el aviso
+   inicial para que las búsquedas del mapa prioricen lugares cercanos.
 2. **Revisa tus categorías** en `/categories.html`: al registrarte se crean
    categorías iniciales (Comida, Transporte, Hogar, Ocio, Salud, Educación, Otros).
 3. **Registra un gasto** en `/new-expense.html`:
@@ -635,11 +667,13 @@ docker-compose.yml        # PostgreSQL + aplicación
 10. **Explora el mapa** en `/map.html`: clusters, colores por categoría y total
     filtrado.
 11. **Gestiona tus lugares** en `/places.html` y tu cuenta en `/profile.html`.
+    Desde ahí también puedes cambiar tu contraseña o eliminar la cuenta.
 12. **Revisa la campana** para alertas de presupuesto y recordatorios de recurrentes.
 13. **Descarga el reporte PDF** del mes desde el dashboard.
 14. **Instala la PWA** desde el navegador móvil; incluye manifest, service worker
     y página offline.
-15. **Revisa el dashboard** en `/index.html`: total del mes, ingresos, balance,
+15. **Recupera tu contraseña** desde el enlace “¿Olvidaste tu contraseña?” del login.
+16. **Revisa el dashboard** en `/index.html`: total del mes, ingresos, balance,
     comparación mensual, presupuesto, próximos recurrentes y evolución de 12 meses.
 
 ---

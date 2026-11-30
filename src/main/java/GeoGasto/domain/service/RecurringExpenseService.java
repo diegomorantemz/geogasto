@@ -3,6 +3,7 @@ package GeoGasto.domain.service;
 import GeoGasto.domain.dto.recurring.RecurringExpenseRequest;
 import GeoGasto.domain.dto.recurring.RecurringExpenseResponse;
 import GeoGasto.domain.exception.ResourceNotFoundException;
+import GeoGasto.domain.util.UserTime;
 import GeoGasto.persistence.entity.Category;
 import GeoGasto.persistence.entity.Expense;
 import GeoGasto.persistence.entity.Location;
@@ -194,6 +195,8 @@ public class RecurringExpenseService {
     }
 
     private static void validarFechas(RecurringExpenseRequest request) {
+        UserTime.requireNotBeforeMinimum(request.getFechaInicio());
+        UserTime.requireNotBeforeMinimum(request.getFechaFin());
         if (request.getFechaFin() != null && request.getFechaFin().isBefore(request.getFechaInicio())) {
             throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio");
         }

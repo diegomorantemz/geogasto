@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -123,6 +124,16 @@ public class ReceiptService {
         } catch (IOException e) {
             throw new ReceiptStorageException("No se pudo leer el comprobante", e);
         }
+    }
+
+
+    @Transactional
+    public void eliminarTodosDeUsuario(Long userId) {
+        List<Receipt> receipts = receiptRepository.findByUserId(userId);
+        for (Receipt receipt : receipts) {
+            borrarArchivo(receipt.getNombreArchivo());
+        }
+        receiptRepository.deleteAll(receipts);
     }
 
     @Transactional

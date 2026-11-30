@@ -1,9 +1,11 @@
-const CACHE_NAME = 'geogasto-v4';
+const CACHE_NAME = 'geogasto-v5';
 const APP_SHELL = [
     '/',
     '/index.html',
     '/login.html',
     '/register.html',
+    '/forgot-password.html',
+    '/reset-password.html',
     '/expenses.html',
     '/new-expense.html',
     '/map.html',
@@ -18,6 +20,7 @@ const APP_SHELL = [
     '/js/api.js',
     '/js/theme.js',
     '/js/auth.js',
+    '/js/password-reset.js',
     '/js/layout.js',
     '/js/dashboard.js',
     '/js/expenses.js',

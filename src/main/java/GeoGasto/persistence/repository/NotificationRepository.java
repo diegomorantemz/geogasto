@@ -24,4 +24,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Modifying
     @Query("update Notification n set n.leida = true where n.user.id = :userId and n.leida = false")
     int marcarTodasComoLeidas(@Param("userId") Long userId);
+
+    void deleteByUserId(Long userId);
 }

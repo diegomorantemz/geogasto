@@ -69,4 +69,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long>, JpaSpec
 
         BigDecimal getTotal();
     }
+
+    void deleteByUserId(Long userId);
 }

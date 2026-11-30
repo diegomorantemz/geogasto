@@ -109,3 +109,19 @@ async function handleChangePassword(event) {
         btn.innerHTML = original;
     }
 }
+
+async function deleteAccount() {
+    const confirmed = confirm(
+        '¿Eliminar tu cuenta de GeoGasto?\n\n' +
+        'Se borrarán todos tus gastos, ingresos, presupuestos, recurrentes, lugares y comprobantes.\n' +
+        'Esta acción no se puede deshacer.'
+    );
+    if (!confirmed) return;
+
+    try {
+        await api.delete('/auth/me');
+        logout();
+    } catch (err) {
+        showError(err.message || 'No se pudo eliminar la cuenta. Intenta de nuevo.');
+    }
+}

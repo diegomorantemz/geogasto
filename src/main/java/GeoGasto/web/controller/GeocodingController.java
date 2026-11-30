@@ -23,9 +23,13 @@ public class GeocodingController {
 
     @GetMapping("/search")
     public ResponseEntity<List<GeocodeResult>> search(
-            @RequestParam("q") @NotBlank @Size(min = 3, max = 200) String query
+            @RequestParam("q") @NotBlank @Size(min = 3, max = 200) String query,
+            @RequestParam(required = false)
+            @DecimalMin("-90.0") @DecimalMax("90.0") Double lat,
+            @RequestParam(required = false)
+            @DecimalMin("-180.0") @DecimalMax("180.0") Double lon
     ) {
-        return ResponseEntity.ok(geocodingService.search(query));
+        return ResponseEntity.ok(geocodingService.search(query, lat, lon));
     }
 
     @GetMapping("/reverse")

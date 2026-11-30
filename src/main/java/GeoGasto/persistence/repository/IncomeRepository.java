@@ -29,4 +29,6 @@ public interface IncomeRepository extends JpaRepository<Income, Long>, JpaSpecif
     BigDecimal sumarEntreFechas(@Param("userId") Long userId,
                                 @Param("desde") LocalDate desde,
                                 @Param("hasta") LocalDate hasta);
+
+    void deleteByUserId(Long userId);
 }

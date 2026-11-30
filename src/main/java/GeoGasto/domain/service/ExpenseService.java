@@ -122,7 +122,7 @@ public class ExpenseService {
     @Transactional
     public ExpenseResponse crear(String email, ExpenseRequest request) {
         User user = obtenerUsuario(email);
-        UserTime.requireNotFuture(user, request.getFecha());
+        UserTime.requireValidDate(user, request.getFecha());
         Expense expense = new Expense();
         expense.setUser(user);
         aplicarDatos(expense, request, user);
@@ -132,7 +132,7 @@ public class ExpenseService {
     @Transactional
     public ExpenseResponse crearConUbicacion(String email, ExpenseWithLocationRequest request) {
         User user = obtenerUsuario(email);
-        UserTime.requireNotFuture(user, request.getFecha());
+        UserTime.requireValidDate(user, request.getFecha());
         Location location = obtenerOCrearUbicacion(user, request);
 
         Expense expense = new Expense();
@@ -149,7 +149,7 @@ public class ExpenseService {
     @Transactional
     public ExpenseResponse actualizar(String email, Long id, ExpenseRequest request) {
         User user = obtenerUsuario(email);
-        UserTime.requireNotFuture(user, request.getFecha());
+        UserTime.requireValidDate(user, request.getFecha());
         Expense expense = obtenerPropio(user, id);
         Location ubicacionAnterior = expense.getLocation();
 
@@ -163,7 +163,7 @@ public class ExpenseService {
     @Transactional
     public ExpenseResponse actualizarConUbicacion(String email, Long id, ExpenseWithLocationRequest request) {
         User user = obtenerUsuario(email);
-        UserTime.requireNotFuture(user, request.getFecha());
+        UserTime.requireValidDate(user, request.getFecha());
         Expense expense = obtenerPropio(user, id);
         Location ubicacionAnterior = expense.getLocation();
 

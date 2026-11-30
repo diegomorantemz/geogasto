@@ -45,9 +45,10 @@ function initMap() {
         return;
     }
 
+    const saved = getSavedLocation();
     map = L.map('expenseMap', {
-        center: MAP_CENTER,
-        zoom: MAP_ZOOM,
+        center: saved ? [saved.lat, saved.lon] : MAP_CENTER,
+        zoom: saved ? 13 : MAP_ZOOM,
         zoomControl: true
     });
 

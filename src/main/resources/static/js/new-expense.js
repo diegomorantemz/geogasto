@@ -31,6 +31,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (editingId) {
         await loadExpense(editingId);
+    } else {
+        const savedLocation = getSavedLocation();
+        if (savedLocation) {
+            map.setView([savedLocation.lat, savedLocation.lon], 13);
+        }
     }
 });
 
@@ -231,6 +236,7 @@ async function useCurrentLocation() {
     navigator.geolocation.getCurrentPosition(
         async (position) => {
             const { latitude, longitude } = position.coords;
+            saveLocation(latitude, longitude);
             await reverseGeocode(latitude, longitude);
         },
         (error) => {
@@ -288,7 +294,16 @@ async function doSearch(q) {
     results.classList.remove('d-none');
 
     try {
-        const items = await api.get('/geocode/search?q=' + encodeURIComponent(q));
+        const saved = getSavedLocation();
+        const center = map ? map.getCenter() : null;
+        const lat = saved ? saved.lat : center ? center.lat : null;
+        const lon = saved ? saved.lon : center ? center.lng : null;
+        let url = '/geocode/search?q=' + encodeURIComponent(q);
+        if (lat != null && lon != null) {
+            url += `&lat=${lat}&lon=${lon}`;
+        }
+
+        const items = await api.get(url);
         searchResultsCache = items || [];
 
         if (searchResultsCache.length === 0) {
