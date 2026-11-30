@@ -398,9 +398,9 @@ nano .env                 # DOMAIN, DB_PASSWORD, JWT_SECRET
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Caddy obtiene HTTPS automático con Let's Encrypt y DuckDNS hace de dominio
-gratuito. PostgreSQL y la aplicación no exponen puertos al host; solo Caddy
-publica `80` y `443`.
+Caddy obtiene HTTPS automático con Let's Encrypt y DuckDNS (o `sslip.io` sin
+registro) hace de dominio gratuito. PostgreSQL y la aplicación no exponen
+puertos al host; solo Caddy publica `80` y `443`.
 
 ---
 

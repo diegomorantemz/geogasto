@@ -25,7 +25,9 @@ más. Configura alertas de presupuesto antes de empezar.
 
 ---
 
-## 1. Crear el dominio en DuckDNS
+## 1. Elegir el dominio
+
+### Opción A: DuckDNS (subdominio gratis)
 
 1. Entra a <https://www.duckdns.org> e inicia sesión.
 2. Crea un subdominio, por ejemplo `geogasto`. Quedará como
@@ -33,6 +35,24 @@ más. Configura alertas de presupuesto antes de empezar.
 3. Guarda el **token** que aparece en la página.
 
 Todavía no actualices la IP: primero crea la Elastic IP de AWS.
+
+### Opción B: sslip.io (sin registro)
+
+Si no quieres crear cuenta en DuckDNS, usa un nombre que incluya la IP:
+
+```
+geogasto.TU_ELASTIC_IP.sslip.io
+```
+
+Por ejemplo, si tu Elastic IP es `3.129.180.202`:
+
+```
+geogasto.3.129.180.202.sslip.io
+```
+
+`sslip.io` resuelve automáticamente al IP indicado, sin token ni registro.
+También funciona `nip.io` con el mismo formato. Usa ese nombre como `DOMAIN`
+y continúa con el paso 2.
 
 ---
 
@@ -57,16 +77,26 @@ En la consola de AWS, región **us-east-1** (Virginia) para minimizar el costo:
 4. Selecciona la IP → **Associate Elastic IP address** → elige la instancia
    `geogasto` y su IP privada.
 5. Anota la **Elastic IP**.
-6. Actualiza DuckDNS con esa IP:
+6. Apunta el dominio a esa IP:
+   - **DuckDNS:** actualiza con el token:
 
 ```bash
 curl "https://www.duckdns.org/update?domains=geogasto&token=TU_TOKEN&ip=TU_ELASTIC_IP"
 ```
 
-Debe responder `OK`. Verifica la propagación:
+   - **sslip.io:** no hay que hacer nada; `geogasto.TU_ELASTIC_IP.sslip.io`
+     ya resuelve a esa IP.
+
+Verifica con:
 
 ```bash
 dig +short geogasto.duckdns.org
+```
+
+o, si usas sslip.io:
+
+```bash
+dig +short geogasto.TU_ELASTIC_IP.sslip.io
 ```
 
 ---
