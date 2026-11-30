@@ -26,7 +26,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     private static final Set<String> PROTECTED_PATHS = Set.of(
             "/api/auth/login",
-            "/api/auth/register"
+            "/api/auth/register",
+            "/api/auth/forgot-password",
+            "/api/auth/reset-password"
     );
 
     private final boolean enabled;

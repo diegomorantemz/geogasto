@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 public class ResetPasswordRequest {
 
     @NotBlank(message = "El token es obligatorio")
+    @Size(max = 200, message = "El token no es válido")
     private String token;
 
     @NotBlank(message = "La nueva contraseña es obligatoria")

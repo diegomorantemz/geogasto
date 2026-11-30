@@ -146,6 +146,14 @@ class BudgetApiIntegrationTest extends AbstractIntegrationTest {
                 "/api/budgets", HttpMethod.POST, conToken(token, mesInvalido), Map.class);
         assertThat(respuestaMes.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
+        Map<String, Object> mesAntiguo = Map.of(
+                "categoryId", categoriaId, "mes", "1999-12", "monto", 100);
+        ResponseEntity<Map> respuestaMesAntiguo = restTemplate.exchange(
+                "/api/budgets", HttpMethod.POST, conToken(token, mesAntiguo), Map.class);
+        assertThat(respuestaMesAntiguo.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(respuestaMesAntiguo.getBody().get("message").toString())
+                .contains("anterior a enero de 2000");
+
         Map<String, Object> montoInvalido = Map.of(
                 "categoryId", categoriaId, "mes", YearMonth.now(ZONA).toString(), "monto", 0);
         ResponseEntity<Map> respuestaMonto = restTemplate.exchange(

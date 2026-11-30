@@ -9,7 +9,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 
@@ -56,7 +60,7 @@ class PasswordResetApiIntegrationTest extends AbstractIntegrationTest {
     @Test
     void resetValidoCambiaLaPassword() {
         String email = "reset-" + UUID.randomUUID() + "@test.com";
-        registrar(email);
+        String tokenAnterior = registrar(email);
         User user = userRepository.findByEmailIgnoreCase(email).orElseThrow();
 
         String rawToken = "token-" + UUID.randomUUID();
@@ -72,6 +76,13 @@ class PasswordResetApiIntegrationTest extends AbstractIntegrationTest {
                 Map.class);
         assertThat(reset.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
 
+        // Los JWT emitidos antes del restablecimiento dejan de ser válidos.
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(tokenAnterior);
+        ResponseEntity<Map> conTokenAnterior = restTemplate.exchange(
+                "/api/auth/me", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(conTokenAnterior.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
         ResponseEntity<Map> oldLogin = restTemplate.postForEntity(
                 "/api/auth/login",
                 Map.of("email", email, "password", "secreto123"),
@@ -85,7 +96,38 @@ class PasswordResetApiIntegrationTest extends AbstractIntegrationTest {
         assertThat(newLogin.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
-    private void registrar(String email) {
+    @Test
+    void cambioDePasswordInvalidaTokensDeRecuperacionPendientes() {
+        String email = "reset-invalidado-" + UUID.randomUUID() + "@test.com";
+        String token = registrar(email);
+        User user = userRepository.findByEmailIgnoreCase(email).orElseThrow();
+
+        String rawToken = "token-" + UUID.randomUUID();
+        tokenRepository.save(PasswordResetToken.builder()
+                .user(user)
+                .tokenHash(PasswordResetService.hashToken(rawToken))
+                .expiresAt(LocalDateTime.now().plusMinutes(30))
+                .build());
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        Map<String, Object> cambio = Map.of(
+                "currentPassword", "secreto123",
+                "newPassword", "nueva12345");
+        ResponseEntity<Map> cambioPassword = restTemplate.exchange(
+                "/api/auth/me/password", HttpMethod.PUT,
+                new HttpEntity<>(cambio, headers), Map.class);
+        assertThat(cambioPassword.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        ResponseEntity<Map> reset = restTemplate.postForEntity(
+                "/api/auth/reset-password",
+                Map.of("token", rawToken, "newPassword", "otraClave123"),
+                Map.class);
+        assertThat(reset.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    private String registrar(String email) {
         Map<String, Object> body = Map.of(
                 "email", email,
                 "password", "secreto123",
@@ -94,5 +136,6 @@ class PasswordResetApiIntegrationTest extends AbstractIntegrationTest {
                 "timezone", "America/Lima");
         ResponseEntity<Map> response = restTemplate.postForEntity("/api/auth/register", body, Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        return (String) response.getBody().get("token");
     }
 }

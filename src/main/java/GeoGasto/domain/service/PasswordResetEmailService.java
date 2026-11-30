@@ -50,7 +50,6 @@ public class PasswordResetEmailService {
             sender.send(message);
         } catch (Exception e) {
             log.warn("No se pudo enviar el email de recuperación a {}: {}", email, e.getMessage());
-            log.warn("Enlace de recuperación para {}: {}", email, link);
         }
     }
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## Sin publicar — endurecimiento de seguridad
+
+### Corregido
+- La eliminación de cuenta ahora exige la contraseña actual también en el backend.
+- Los JWT anteriores se invalidan al cambiar o restablecer la contraseña.
+- El rate limiting cubre `forgot-password` y `reset-password`.
+- Los presupuestos rechazan meses anteriores a enero de 2000.
+- Los formularios limitan los montos al máximo admitido por la base de datos.
+
+### Pruebas
+- 54 pruebas de backend, incluidas regresiones de borrado seguro, revocación de tokens, montos fuera de rango y meses anteriores a 2000.
+
 ## v1.0.0 — 2026-11-30
 
 ### Añadido

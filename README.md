@@ -167,9 +167,10 @@ La app está pensada primero para móvil: barra superior compacta, navegación i
 - Autenticación con JWT (JSON Web Tokens).
 - Contraseñas hasheadas con BCrypt.
 - Aislamiento de datos por usuario: cada quien ve solo sus gastos.
-- Límite de intentos en login y registro.
+- Límite de intentos en login, registro y recuperación de contraseña.
 - Recuperación de contraseña con token de un solo uso (30 minutos).
-- Eliminación de cuenta con borrado en cascada de datos y archivos.
+- Los JWT emitidos antes de un cambio o restablecimiento de contraseña dejan de ser válidos.
+- Eliminación de cuenta verificando la contraseña actual y con borrado en cascada de datos y archivos.
 - Validación de DTOs, coordenadas y fechas (2000–hoy).
 - Protección contra CSV injection en las exportaciones.
 
@@ -475,8 +476,19 @@ Authorization: Bearer <token>
 | `POST` | `/api/auth/reset-password` | Cambiar contraseña con token de un solo uso |
 | `GET` | `/api/auth/me` | Obtener perfil del usuario autenticado |
 | `PUT` | `/api/auth/me` | Actualizar nombre, moneda o zona horaria |
-| `PUT` | `/api/auth/me/password` | Cambiar contraseña verificando la actual |
-| `DELETE` | `/api/auth/me` | Eliminar la cuenta y todos sus datos |
+| `PUT` | `/api/auth/me/password` | Cambiar contraseña; devuelve un JWT nuevo e invalida los anteriores |
+| `DELETE` | `/api/auth/me` | Eliminar la cuenta verificando la contraseña actual |
+
+El cambio de contraseña recibe `currentPassword` y `newPassword`; el borrado de
+cuenta solo requiere `currentPassword`:
+
+```json
+{ "currentPassword": "tu-contraseña-actual" }
+```
+
+```json
+{ "currentPassword": "tu-contraseña-actual", "newPassword": "nueva-contraseña" }
+```
 
 ### Categorías
 
@@ -722,7 +734,9 @@ El workflow `.github/workflows/ci.yml` se ejecuta en cada push a `master` o
   responsabilidades y facilitar las pruebas.
 - **DTOs** en lugar de exponer entidades JPA, evitando fugas de datos y ciclos
   de serialización.
-- **JWT stateless** con BCrypt: el servidor no guarda sesiones.
+- **JWT stateless** con BCrypt: el servidor no guarda sesiones. Cada token
+  incluye la versión de credenciales del usuario, que se incrementa al cambiar
+  o restablecer la contraseña para invalidar los tokens anteriores.
 - **Aislamiento por usuario**: cada consulta filtra por el usuario autenticado.
 - **Flyway** como única fuente del esquema; Hibernate solo valida (`ddl-auto=validate`).
 - **Filtros en base de datos** mediante `Specification`, no en el navegador.
@@ -731,8 +745,9 @@ El workflow `.github/workflows/ci.yml` se ejecuta en cada push a `master` o
   muestra automáticamente.
 - **Caché Caffeine + límite de peticiones** para respetar la política de uso de
   Nominatim.
-- **Rate limiting en memoria** para login/registro. En un despliegue con varias
-  instancias habría que moverlo a Redis o similar.
+- **Rate limiting en memoria** para login, registro y recuperación de
+  contraseña. En un despliegue con varias instancias habría que moverlo a Redis
+  o similar.
 - **Comprobantes** con validación de MIME, firma del archivo y límite de 5 MB;
   el nombre se genera con UUID para evitar colisiones y path traversal.
 - **Notificaciones deduplicadas** por usuario + evento + periodo, con email
@@ -753,7 +768,7 @@ El workflow `.github/workflows/ci.yml` se ejecuta en cada push a `master` o
 - Almacenamiento de comprobantes en S3/objeto para despliegues multi-instancia.
 - Los tiles públicos de OpenStreetMap son suficientes para demo/bajo tráfico;
   para producción a escala conviene un proveedor de tiles con SLA.
-- Refresh tokens en cookie `HttpOnly` y recuperación de contraseña.
+- Refresh tokens en cookie `HttpOnly` para sesiones de larga duración.
 - Internacionalización completa de textos y formatos.
 - Despliegue con HTTPS y proxy inverso para uso público.
 

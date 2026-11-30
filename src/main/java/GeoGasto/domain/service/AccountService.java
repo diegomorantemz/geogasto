@@ -13,6 +13,7 @@ import GeoGasto.persistence.repository.RecurringExpenseRepository;
 import GeoGasto.persistence.repository.SavedPlaceRepository;
 import GeoGasto.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
     private final ReceiptService receiptService;
     private final NotificationRepository notificationRepository;
     private final GeneralBudgetRepository generalBudgetRepository;
@@ -33,9 +35,14 @@ public class AccountService {
     private final LocationRepository locationRepository;
 
     @Transactional
-    public void eliminar(String email) {
+    public void eliminar(String email, String currentPassword) {
         User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("La contraseña no es correcta");
+        }
+
         Long userId = user.getId();
 
         receiptService.eliminarTodosDeUsuario(userId);

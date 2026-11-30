@@ -41,7 +41,8 @@ class AccountDeletionApiIntegrationTest extends AbstractIntegrationTest {
         crearRecurrente(token, categoriaId);
 
         ResponseEntity<Void> delete = restTemplate.exchange(
-                "/api/auth/me", HttpMethod.DELETE, conToken(token), Void.class);
+                "/api/auth/me", HttpMethod.DELETE,
+                conToken(token, Map.of("currentPassword", "secreto123")), Void.class);
 
         assertThat(delete.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(userRepository.findByEmailIgnoreCase(email)).isEmpty();
@@ -51,6 +52,22 @@ class AccountDeletionApiIntegrationTest extends AbstractIntegrationTest {
                 Map.of("email", email, "password", "secreto123"),
                 Map.class);
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void noEliminaLaCuentaSinLaPasswordCorrecta() {
+        String email = "delete-safe-" + UUID.randomUUID() + "@test.com";
+        String token = registrar(email);
+
+        ResponseEntity<Map> sinPassword = restTemplate.exchange(
+                "/api/auth/me", HttpMethod.DELETE, conToken(token), Map.class);
+        assertThat(sinPassword.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        ResponseEntity<Map> incorrecta = restTemplate.exchange(
+                "/api/auth/me", HttpMethod.DELETE,
+                conToken(token, Map.of("currentPassword", "otraClave123")), Map.class);
+        assertThat(incorrecta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(userRepository.findByEmailIgnoreCase(email)).isPresent();
     }
 
     private String registrar(String email) {

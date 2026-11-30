@@ -99,9 +99,12 @@ async function handleChangePassword(event) {
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Cambiando...';
 
     try {
-        await api.put('/auth/me/password', { currentPassword, newPassword });
+        const session = await api.put('/auth/me/password', { currentPassword, newPassword });
+        if (session && session.token) {
+            saveSession(session.token, session.email, session.moneda, session.nombre, session.timezone);
+        }
         document.getElementById('passwordForm').reset();
-        showSuccess('Contraseña actualizada');
+        showSuccess('Contraseña actualizada. Las demás sesiones se cerraron.');
     } catch (err) {
         showError(err.message);
     } finally {
@@ -110,7 +113,18 @@ async function handleChangePassword(event) {
     }
 }
 
-async function deleteAccount() {
+async function deleteAccount(event) {
+    event.preventDefault();
+
+    const passwordInput = document.getElementById('deleteAccountPassword');
+    const currentPassword = passwordInput.value;
+
+    if (!currentPassword) {
+        showError('Ingresa tu contraseña para confirmar');
+        passwordInput.focus();
+        return;
+    }
+
     const confirmed = confirm(
         '¿Eliminar tu cuenta de GeoGasto?\n\n' +
         'Se borrarán todos tus gastos, ingresos, presupuestos, recurrentes, lugares y comprobantes.\n' +
@@ -119,9 +133,10 @@ async function deleteAccount() {
     if (!confirmed) return;
 
     try {
-        await api.delete('/auth/me');
+        await api.delete('/auth/me', { currentPassword });
         logout();
     } catch (err) {
+        passwordInput.value = '';
         showError(err.message || 'No se pudo eliminar la cuenta. Intenta de nuevo.');
     }
 }

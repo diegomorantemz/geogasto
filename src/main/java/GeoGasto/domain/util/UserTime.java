@@ -4,6 +4,7 @@ import GeoGasto.persistence.entity.User;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 
 /**
@@ -13,6 +14,7 @@ public final class UserTime {
 
     private static final ZoneId DEFAULT_ZONE = ZoneId.of("America/Lima");
     private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
+    private static final YearMonth MIN_MONTH = YearMonth.of(2000, 1);
 
     private UserTime() {
     }
@@ -42,6 +44,12 @@ public final class UserTime {
     public static void requireNotBeforeMinimum(LocalDate date) {
         if (date != null && date.isBefore(MIN_DATE)) {
             throw new IllegalArgumentException("La fecha no puede ser anterior al 1 de enero de 2000");
+        }
+    }
+
+    public static void requireValidMonth(YearMonth month) {
+        if (month != null && month.isBefore(MIN_MONTH)) {
+            throw new IllegalArgumentException("El mes no puede ser anterior a enero de 2000");
         }
     }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'geogasto-v5';
+const CACHE_NAME = 'geogasto-v6';
 const APP_SHELL = [
     '/',
     '/index.html',

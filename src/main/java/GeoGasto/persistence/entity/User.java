@@ -37,6 +37,14 @@ public class User {
     @Builder.Default
     private String timezone = "America/Lima";
 
+    /**
+     * Versión de los JWT emitidos. Se incrementa al cambiar o restablecer la
+     * contraseña para invalidar los tokens anteriores.
+     */
+    @Column(name = "token_version", nullable = false)
+    @Builder.Default
+    private int tokenVersion = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

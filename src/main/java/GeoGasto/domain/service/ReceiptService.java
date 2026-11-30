@@ -115,7 +115,11 @@ public class ReceiptService {
                 .orElseThrow(() -> new ResourceNotFoundException("Comprobante no encontrado"));
 
         try {
-            Path archivo = rutaBase().resolve(receipt.getNombreArchivo()).normalize();
+            Path base = rutaBase();
+            Path archivo = base.resolve(receipt.getNombreArchivo()).normalize();
+            if (!archivo.startsWith(base)) {
+                throw new ResourceNotFoundException("Comprobante no encontrado");
+            }
             Resource resource = new UrlResource(archivo.toUri());
             if (!resource.exists() || !resource.isReadable()) {
                 throw new ResourceNotFoundException("Comprobante no encontrado");
@@ -200,7 +204,13 @@ public class ReceiptService {
     private void borrarArchivo(String nombreArchivo) {
         if (nombreArchivo == null) return;
         try {
-            Files.deleteIfExists(rutaBase().resolve(nombreArchivo).normalize());
+            Path base = rutaBase();
+            Path archivo = base.resolve(nombreArchivo).normalize();
+            if (!archivo.startsWith(base)) {
+                log.warn("Se ignoró una ruta de comprobante fuera del directorio permitido: {}", nombreArchivo);
+                return;
+            }
+            Files.deleteIfExists(archivo);
         } catch (IOException e) {
             log.warn("No se pudo borrar el archivo de comprobante {}: {}", nombreArchivo, e.getMessage());
         }

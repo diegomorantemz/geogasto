@@ -240,7 +240,9 @@ public class BudgetService {
             return YearMonth.now(UserTime.zoneOf(user));
         }
         try {
-            return YearMonth.parse(mes);
+            YearMonth periodo = YearMonth.parse(mes);
+            UserTime.requireValidMonth(periodo);
+            return periodo;
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("El mes debe tener formato YYYY-MM");
         }

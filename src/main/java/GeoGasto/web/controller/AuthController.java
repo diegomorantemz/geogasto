@@ -2,6 +2,7 @@ package GeoGasto.web.controller;
 
 import GeoGasto.domain.dto.auth.AuthResponse;
 import GeoGasto.domain.dto.auth.ChangePasswordRequest;
+import GeoGasto.domain.dto.auth.DeleteAccountRequest;
 import GeoGasto.domain.dto.auth.ForgotPasswordRequest;
 import GeoGasto.domain.dto.auth.LoginRequest;
 import GeoGasto.domain.dto.auth.ResetPasswordRequest;
@@ -73,17 +74,19 @@ public class AuthController {
     }
 
     @PutMapping("/me/password")
-    public ResponseEntity<Void> cambiarPassword(
+    public ResponseEntity<AuthResponse> cambiarPassword(
             Authentication auth,
             @Valid @RequestBody ChangePasswordRequest request
     ) {
-        authService.cambiarPassword(auth.getName(), request);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(authService.cambiarPassword(auth.getName(), request));
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<Void> eliminarCuenta(Authentication auth) {
-        accountService.eliminar(auth.getName());
+    public ResponseEntity<Void> eliminarCuenta(
+            Authentication auth,
+            @Valid @RequestBody DeleteAccountRequest request
+    ) {
+        accountService.eliminar(auth.getName(), request.getCurrentPassword());
         return ResponseEntity.noContent().build();
     }
 }

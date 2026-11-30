@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
@@ -278,9 +279,20 @@ class ExpenseApiIntegrationTest extends AbstractIntegrationTest {
                 "currentPassword", "secreto123",
                 "newPassword", "nuevaClave123");
 
-        ResponseEntity<Void> response = restTemplate.exchange(
-                "/api/auth/me/password", HttpMethod.PUT, conToken(token, cambio), Void.class);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        ResponseEntity<Map> response = restTemplate.exchange(
+                "/api/auth/me/password", HttpMethod.PUT, conToken(token, cambio), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String tokenNuevo = (String) response.getBody().get("token");
+        assertThat(tokenNuevo).isNotBlank();
+
+        // El token anterior deja de ser válido al cambiar la contraseña.
+        ResponseEntity<Map> conTokenViejo = restTemplate.exchange(
+                "/api/auth/me", HttpMethod.GET, conToken(token), Map.class);
+        assertThat(conTokenViejo.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        ResponseEntity<Map> conTokenNuevo = restTemplate.exchange(
+                "/api/auth/me", HttpMethod.GET, conToken(tokenNuevo), Map.class);
+        assertThat(conTokenNuevo.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         ResponseEntity<Map> loginNuevo = restTemplate.postForEntity(
                 "/api/auth/login", Map.of("email", email, "password", "nuevaClave123"), Map.class);
@@ -323,6 +335,14 @@ class ExpenseApiIntegrationTest extends AbstractIntegrationTest {
         ResponseEntity<Map> fechaFutura = restTemplate.exchange(
                 "/api/expenses", HttpMethod.POST, conToken(token, futuro), Map.class);
         assertThat(fechaFutura.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        Map<String, Object> montoFueraDeRango = new HashMap<>();
+        montoFueraDeRango.put("monto", new BigDecimal("10000000000.00"));
+        montoFueraDeRango.put("fecha", LocalDate.now(ZONA).minusDays(1).toString());
+        ResponseEntity<Map> montoInvalido = restTemplate.exchange(
+                "/api/expenses", HttpMethod.POST, conToken(token, montoFueraDeRango), Map.class);
+        assertThat(montoInvalido.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat((Map<String, String>) montoInvalido.getBody().get("errors")).containsKey("monto");
 
         Map<String, Object> coordenadas = new HashMap<>();
         coordenadas.put("direccion", "Fuera del mundo");

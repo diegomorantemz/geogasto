@@ -39,6 +39,7 @@ import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -668,8 +669,10 @@ public class ReportService {
             return YearMonth.now(UserTime.zoneOf(user));
         }
         try {
-            return YearMonth.parse(mes);
-        } catch (Exception e) {
+            YearMonth periodo = YearMonth.parse(mes);
+            UserTime.requireValidMonth(periodo);
+            return periodo;
+        } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("El mes debe tener formato YYYY-MM");
         }
     }

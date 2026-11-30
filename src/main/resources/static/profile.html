@@ -128,9 +128,22 @@
                         Se borrarán tus gastos, ingresos, presupuestos, recurrentes, lugares y comprobantes.
                         Esta acción no se puede deshacer.
                     </p>
-                    <button type="button" class="btn btn-outline-danger" onclick="deleteAccount()">
-                        <i class="bi bi-trash"></i> Eliminar mi cuenta
-                    </button>
+                    <form id="deleteAccountForm" onsubmit="deleteAccount(event)" class="row g-2 align-items-end"
+                          style="max-width: 520px;">
+                        <div class="col-sm-8">
+                            <label for="deleteAccountPassword" class="form-label small">
+                                Confirma tu contraseña
+                            </label>
+                            <input type="password" id="deleteAccountPassword" class="form-control"
+                                   required maxlength="72" autocomplete="current-password"
+                                   placeholder="Tu contraseña actual">
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash"></i> Eliminar cuenta
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

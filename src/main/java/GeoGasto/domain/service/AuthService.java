@@ -11,12 +11,12 @@ import GeoGasto.domain.exception.ResourceNotFoundException;
 import GeoGasto.persistence.entity.Category;
 import GeoGasto.persistence.entity.User;
 import GeoGasto.persistence.repository.CategoryRepository;
+import GeoGasto.persistence.repository.PasswordResetTokenRepository;
 import GeoGasto.persistence.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +42,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -122,7 +123,7 @@ public class AuthService {
     }
 
     @Transactional
-    public void cambiarPassword(String email, ChangePasswordRequest request) {
+    public AuthResponse cambiarPassword(String email, ChangePasswordRequest request) {
         User user = obtenerUsuario(email);
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
@@ -130,17 +131,19 @@ public class AuthService {
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
+
+        // Un cambio de contraseña también invalida enlaces de recuperación pendientes.
+        passwordResetTokenRepository.deleteByUserId(user.getId());
+
+        // El token anterior queda invalidado; devolvemos uno nuevo para no
+        // cerrar la sesión desde la que se hizo el cambio.
+        return authResponse(user, generateToken(user));
     }
 
     private String generateToken(User user) {
-        UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .authorities(java.util.Collections.emptyList())
-                .build();
-
-        return jwtService.generateToken(userDetails);
+        return jwtService.generateToken(user.getEmail(), user.getTokenVersion());
     }
 
     private AuthResponse authResponse(User user, String token) {
