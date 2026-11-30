@@ -12,4 +12,6 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
     Optional<Location> findByIdAndUserId(Long id, Long userId);
 
     Optional<Location> findFirstByUserIdAndPlaceIdOrderByIdAsc(Long userId, String placeId);
+
+    void deleteByUserId(Long userId);
 }

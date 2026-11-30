@@ -46,7 +46,7 @@ public class IncomeService {
     @Transactional
     public IncomeResponse crear(String email, IncomeRequest request) {
         User user = obtenerUsuario(email);
-        UserTime.requireNotFuture(user, request.getFecha());
+        UserTime.requireValidDate(user, request.getFecha());
         Income income = Income.builder()
                 .user(user)
                 .monto(request.getMonto())
@@ -60,7 +60,7 @@ public class IncomeService {
     @Transactional
     public IncomeResponse actualizar(String email, Long id, IncomeRequest request) {
         User user = obtenerUsuario(email);
-        UserTime.requireNotFuture(user, request.getFecha());
+        UserTime.requireValidDate(user, request.getFecha());
         Income income = obtenerPropio(user, id);
 
         income.setMonto(request.getMonto());

@@ -166,3 +166,61 @@ function showError(message, timeout = 5000) {
     box.classList.remove('d-none');
     window.setTimeout(() => box.classList.add('d-none'), timeout);
 }
+
+// Ubicación compartida por el usuario (solo para sesgo de búsquedas y mapas).
+const LOCATION_KEY = 'geogasto_location';
+const LOCATION_CONSENT_KEY = 'geogasto_location_consent';
+
+function getSavedLocation() {
+    try {
+        const raw = sessionStorage.getItem(LOCATION_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (typeof data.lat !== 'number' || typeof data.lon !== 'number') return null;
+        return data;
+    } catch (ignored) {
+        return null;
+    }
+}
+
+function saveLocation(lat, lon) {
+    try {
+        sessionStorage.setItem(LOCATION_KEY, JSON.stringify({ lat, lon, ts: Date.now() }));
+        localStorage.setItem(LOCATION_CONSENT_KEY, 'granted');
+    } catch (ignored) {
+        // Sin persistencia: la ubicación funciona en esta página.
+    }
+}
+
+function getLocationConsent() {
+    try {
+        return localStorage.getItem(LOCATION_CONSENT_KEY);
+    } catch (ignored) {
+        return null;
+    }
+}
+
+function setLocationConsent(value) {
+    try {
+        localStorage.setItem(LOCATION_CONSENT_KEY, value);
+    } catch (ignored) {
+        // Sin persistencia.
+    }
+}
+
+function requestCurrentLocation() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error('Tu navegador no soporta geolocalización'));
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (position) => resolve({
+                lat: position.coords.latitude,
+                lon: position.coords.longitude
+            }),
+            (error) => reject(error),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+        );
+    });
+}

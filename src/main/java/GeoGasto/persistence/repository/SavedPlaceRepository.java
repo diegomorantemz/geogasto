@@ -16,4 +16,6 @@ public interface SavedPlaceRepository extends JpaRepository<SavedPlace, Long> {
     boolean existsByUserIdAndAliasIgnoreCaseAndIdNot(Long userId, String alias, Long id);
 
     boolean existsByLocationId(Long locationId);
+
+    void deleteByUserId(Long userId);
 }

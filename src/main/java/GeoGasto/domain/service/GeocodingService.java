@@ -49,28 +49,48 @@ public class GeocodingService {
                 .build();
     }
 
-    public List<GeocodeResult> search(String query) {
+    public List<GeocodeResult> search(String query, Double lat, Double lon) {
         String limpia = query == null ? "" : query.trim();
         if (limpia.length() < 3) {
             throw new IllegalArgumentException("La búsqueda debe tener al menos 3 caracteres");
         }
+        if ((lat == null) != (lon == null)) {
+            throw new IllegalArgumentException("La latitud y longitud deben enviarse juntas");
+        }
 
         String key = limpia.toLowerCase(Locale.ROOT);
+        if (lat != null) {
+            key += String.format(Locale.ROOT, "|%.3f,%.3f", lat, lon);
+        }
         List<GeocodeResult> cached = searchCache.getIfPresent(key);
         if (cached != null) {
             return cached;
         }
 
+        String viewbox = null;
+        if (lat != null) {
+            double delta = 0.25;
+            viewbox = String.format(Locale.ROOT, "%.4f,%.4f,%.4f,%.4f",
+                    lon - delta, lat - delta, lon + delta, lat + delta);
+        }
+        String viewboxFinal = viewbox;
+
         throttle();
 
         try {
             String body = client.get()
-                    .uri(uri -> uri.path("/search")
-                            .queryParam("q", limpia)
-                            .queryParam("format", "jsonv2")
-                            .queryParam("addressdetails", "1")
-                            .queryParam("limit", "5")
-                            .build())
+                    .uri(uri -> {
+                        var builder = uri.path("/search")
+                                .queryParam("q", limpia)
+                                .queryParam("format", "jsonv2")
+                                .queryParam("addressdetails", "1")
+                                .queryParam("limit", "5");
+                        if (viewboxFinal != null) {
+                            builder.queryParam("viewbox", viewboxFinal);
+                            builder.queryParam("bounded", "1");
+                        }
+                        return builder.build();
+                    })
                     .retrieve()
                     .body(String.class);
 

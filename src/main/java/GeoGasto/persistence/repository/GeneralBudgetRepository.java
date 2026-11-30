@@ -13,4 +13,6 @@ public interface GeneralBudgetRepository extends JpaRepository<GeneralBudget, Lo
     Optional<GeneralBudget> findByUserIdAndPeriodo(Long userId, LocalDate periodo);
 
     Optional<GeneralBudget> findByIdAndUserId(Long id, Long userId);
+
+    void deleteByUserId(Long userId);
 }

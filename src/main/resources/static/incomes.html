@@ -71,11 +71,11 @@
             <div class="row g-2 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1" for="incomeFrom">Desde</label>
-                    <input type="date" id="incomeFrom" class="form-control form-control-sm">
+                    <input type="date" min="2000-01-01" id="incomeFrom" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1" for="incomeTo">Hasta</label>
-                    <input type="date" id="incomeTo" class="form-control form-control-sm">
+                    <input type="date" min="2000-01-01" id="incomeTo" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small text-muted mb-1" for="incomeText">Buscar</label>
@@ -152,7 +152,7 @@
                         </div>
                         <div class="col-md-5 mb-3">
                             <label for="incomeFecha" class="form-label">Fecha</label>
-                            <input type="date" id="incomeFecha" class="form-control" required>
+                            <input type="date" min="2000-01-01" id="incomeFecha" class="form-control" required>
                         </div>
                     </div>
 

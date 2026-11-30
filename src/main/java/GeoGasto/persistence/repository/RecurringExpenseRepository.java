@@ -21,4 +21,6 @@ public interface RecurringExpenseRepository extends JpaRepository<RecurringExpen
     List<RecurringExpense> findByActivoTrue();
 
     boolean existsByLocationId(Long locationId);
+
+    void deleteByUserId(Long userId);
 }

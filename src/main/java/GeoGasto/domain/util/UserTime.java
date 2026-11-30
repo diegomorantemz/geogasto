@@ -12,6 +12,7 @@ import java.time.ZoneId;
 public final class UserTime {
 
     private static final ZoneId DEFAULT_ZONE = ZoneId.of("America/Lima");
+    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
 
     private UserTime() {
     }
@@ -28,9 +29,19 @@ public final class UserTime {
         return LocalDate.now(zoneOf(user));
     }
 
-    public static void requireNotFuture(User user, LocalDate date) {
-        if (date != null && date.isAfter(today(user))) {
+    public static void requireValidDate(User user, LocalDate date) {
+        if (date == null) {
+            return;
+        }
+        requireNotBeforeMinimum(date);
+        if (date.isAfter(today(user))) {
             throw new IllegalArgumentException("La fecha no puede ser futura");
+        }
+    }
+
+    public static void requireNotBeforeMinimum(LocalDate date) {
+        if (date != null && date.isBefore(MIN_DATE)) {
+            throw new IllegalArgumentException("La fecha no puede ser anterior al 1 de enero de 2000");
         }
     }
 }
