@@ -383,6 +383,25 @@ Para borrar también los datos de PostgreSQL:
 docker compose down -v
 ```
 
+### 8. Desplegar en AWS
+
+La guía completa está en **[deploy/README.md](deploy/README.md)**. Resumen:
+
+```bash
+# En una EC2 Ubuntu 24.04 t3.small
+git clone https://github.com/diegomorantemz/geogasto.git
+cd geogasto
+sudo bash deploy/ec2-setup.sh
+
+cp deploy/.env.example .env
+nano .env                 # DOMAIN, DB_PASSWORD, JWT_SECRET
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Caddy obtiene HTTPS automático con Let's Encrypt y DuckDNS hace de dominio
+gratuito. PostgreSQL y la aplicación no exponen puertos al host; solo Caddy
+publica `80` y `443`.
+
 ---
 
 ## Configuración

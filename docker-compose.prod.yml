@@ -1,0 +1,94 @@
+name: geogasto
+
+# Despliegue de producción para una sola instancia EC2.
+# Uso:
+#   cp deploy/.env.example .env
+#   nano .env
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Caddy termina HTTPS y hace proxy hacia la aplicación.
+# PostgreSQL y la app no exponen puertos al host.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: ${DB_NAME:-GeoGasto}
+      POSTGRES_USER: ${DB_USER:-geogasto}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+    volumes:
+      - geogasto-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-geogasto} -d ${DB_NAME:-GeoGasto}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: geogasto:prod
+    restart: unless-stopped
+    mem_limit: 900m
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-GeoGasto}
+      DB_USER: ${DB_USER:-geogasto}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      SPRING_PROFILES_ACTIVE: prod
+      APP_BASE_URL: https://${DOMAIN:?Define DOMAIN en .env}
+      APP_UPLOADS_DIR: /app/uploads
+      TZ: ${TZ:-America/Lima}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70 -XX:+UseSerialGC}
+
+      # Rate limiting
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-20}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - geogasto-uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN en .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  geogasto-db:
+  geogasto-uploads:
+  caddy-data:
+  caddy-config:

@@ -1,6 +1,11 @@
 # Changelog
 
-## Sin publicar — endurecimiento de seguridad
+## Sin publicar
+
+### Despliegue
+- Configuración de producción con Docker Compose, PostgreSQL, Caddy y HTTPS automático.
+- Guía paso a paso para AWS EC2 t3.small, DuckDNS y respaldos.
+- El healthcheck ya no falla si el correo SMTP no está configurado.
 
 ### Corregido
 - La eliminación de cuenta ahora exige la contraseña actual también en el backend.

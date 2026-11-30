@@ -58,6 +58,13 @@ jobs:
       - name: Construir imagen
         run: docker build -t geogasto:ci .
 
+      - name: Validar compose de producción
+        env:
+          DOMAIN: geogasto.example.com
+          DB_PASSWORD: test-password
+          JWT_SECRET: test-secret-key-with-at-least-256-bits-for-compose-123456
+        run: docker compose -f docker-compose.prod.yml config > /dev/null
+
   e2e:
     name: Playwright E2E
     runs-on: ubuntu-latest

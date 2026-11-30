@@ -5,4 +5,10 @@ target/
 .DS_Store
 uploads/
 README.md
-docker-compose.yml
+docker-compose*.yml
+deploy/
+docs/
+e2e/
+node_modules/
+playwright-report/
+test-results/
