@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+### Interfaz
+- Portada pública en `/landing.html` con capturas reales, eslogan y footer de MNTWARE.
+- La raíz `/` redirige a la portada; el dashboard privado sigue en `/index.html`.
+
 ### Despliegue
 - Configuración de producción con Docker Compose, PostgreSQL, Caddy y HTTPS automático.
 - Guía paso a paso para AWS EC2 t3.small, DuckDNS y respaldos.

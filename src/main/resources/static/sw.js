@@ -1,6 +1,6 @@
-const CACHE_NAME = 'geogasto-v6';
+const CACHE_NAME = 'geogasto-v8';
 const APP_SHELL = [
-    '/',
+    '/landing.html',
     '/index.html',
     '/login.html',
     '/register.html',
@@ -17,8 +17,10 @@ const APP_SHELL = [
     '/profile.html',
     '/offline.html',
     '/css/app.css',
+    '/css/landing.css',
     '/js/api.js',
     '/js/theme.js',
+    '/js/landing.js',
     '/js/auth.js',
     '/js/password-reset.js',
     '/js/layout.js',

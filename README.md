@@ -149,6 +149,7 @@ La app está pensada primero para móvil: barra superior compacta, navegación i
 - Categorías por defecto al registrarse para empezar sin fricción.
 
 ### Interfaz
+- Portada pública con capturas reales, beneficios y llamada a crear cuenta.
 - Diseño minimalista con paleta neutra y tipografía serif en los títulos.
 - Modo claro y oscuro en toda la app, con preferencia persistente.
 - Iconos propios para la marca y el cambio de tema.

@@ -1,9 +1,6 @@
 {$DOMAIN} {
 	encode zstd gzip
 
-	# Evita que el welcome page de Tomcat sirva / sin las cabeceras de seguridad.
-	redir / /index.html 308
-
 	reverse_proxy app:8080
 
 	header {
