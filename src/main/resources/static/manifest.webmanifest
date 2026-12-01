@@ -1,12 +1,15 @@
 {
+  "id": "/",
   "name": "GeoGasto",
   "short_name": "GeoGasto",
   "description": "Administra tus gastos y descubre dónde gastas.",
+  "lang": "es",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f3f1ec",
   "theme_color": "#f3f1ec",
+  "categories": ["finance", "productivity"],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -19,6 +22,24 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuevo gasto",
+      "short_name": "Nuevo gasto",
+      "url": "/new-expense.html",
+      "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Mapa de gastos",
+      "short_name": "Mapa",
+      "url": "/map.html",
+      "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
     }
   ]
 }

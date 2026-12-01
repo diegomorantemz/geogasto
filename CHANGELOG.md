@@ -5,6 +5,7 @@
 ### Interfaz
 - Portada pública en `/landing.html` con capturas reales, eslogan y footer de MNTWARE.
 - La raíz `/` redirige a la portada; el dashboard privado sigue en `/index.html`.
+- La portada registra el service worker y permite instalar la PWA desde el celular.
 
 ### Despliegue
 - Configuración de producción con Docker Compose, PostgreSQL, Caddy y HTTPS automático.

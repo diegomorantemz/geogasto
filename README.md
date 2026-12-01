@@ -129,6 +129,8 @@ La app está pensada primero para móvil: barra superior compacta, navegación i
 
 ### PWA
 - Manifest e iconos para instalar en pantalla de inicio.
+- Instalación desde la portada con botón “Instalar app” en Android/Chrome e instrucciones en iPhone.
+- Atajos de app para “Nuevo gasto” y “Mapa de gastos”.
 - Service worker con caché del shell de la aplicación.
 - Página offline cuando no hay conexión.
 - La app sigue funcionando para consultar el shell; las operaciones requieren red.
